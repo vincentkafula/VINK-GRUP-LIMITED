@@ -261,7 +261,7 @@ export function Footer({ onLinkClick }: { onLinkClick?: (label: string) => void 
           {/* The business information: the company behind the VINK name, and its registration number */}
           <div style={{ marginTop: 20, paddingTop: 18, borderTop: "1px solid rgba(255,255,255,0.14)", textAlign: "center" }}>
             <p style={{ color: "rgba(255,255,255,0.78)", fontSize: 12.5, lineHeight: 1.7, margin: "0 auto", maxWidth: 900, textAlign: "center" }}>
-              VINK is a trading name of Vink Group (Pty) Ltd Reg. No. 2018/079316/07.
+              VINK is a division of Vink Group (Pty) Ltd Reg. No. 2018/079316/07.
             </p>
           </div>
         </div>
