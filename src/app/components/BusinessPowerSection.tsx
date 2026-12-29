@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Globe, BadgePercent, ShieldCheck, ArrowRight } from "lucide-react";
 import { spot } from "./premiumFx";
 import { useReveal } from "./useReveal";
+import { LitWords } from "../motion";
 const ACCENT = "var(--vk-crimson-text)";   // brand red as text: #C8102E on the light theme, the lighter tint on the dark one
 
 const STATS = [
@@ -76,8 +77,8 @@ export const BusinessPowerSection = memo(function BusinessPowerSection({ onSubNa
                 Once you qualify for a VINK card, every transaction — even cross-border transfers — is charged at local rates.
               </p>
               <p className="text-ink text-base sm:text-lg leading-[1.25] text-center lg:text-left" style={{ fontFamily: "var(--font-display)", fontWeight: 500, letterSpacing: "-0.005em" }}>
-                No international fees. No hidden markups.{" "}
-                <span className="vkp-gradient-text">Just local pricing</span>, wherever you send or spend.
+                <LitWords text="No international fees. No hidden markups." />{" "}
+                <span className="vkp-gradient-text">Just local pricing</span>, <LitWords text="wherever you send or spend." from={6} />
               </p>
             </div>
 

@@ -20,6 +20,14 @@ const MAX_ITEMS = 160;
 
 const clear = (c: string) => c === "transparent" || /,\s*0\)$/.test(c) || /\/\s*0\)$/.test(c);
 
+/** A card in a grid gets the light that follows the mouse; one that can be pressed also lifts (motion.css). Pages with card effects of their own keep theirs. */
+function markCard(el: HTMLElement) {
+  if (el.closest(".vi, .vl, footer, form") || el.querySelector("input, select, textarea")) return;
+  const s = getComputedStyle(el);
+  if (clear(s.backgroundColor) || parseFloat(s.borderTopWidth) === 0) return;
+  el.setAttribute("data-m-card", el.matches("button, a") || el.querySelector("button, a") ? "press" : "");
+}
+
 /** The blocks of a page that move as one, in reading order. */
 export function blocksOf(page: HTMLElement): HTMLElement[] {
   const out: HTMLElement[] = [], vh = window.innerHeight;
@@ -31,7 +39,7 @@ export function blocksOf(page: HTMLElement): HTMLElement[] {
     if (depth <= 2 && h <= 64 && el.offsetTop < 130 && el.querySelector("button, a")) return;          // the row of section links at the top of a page
     if (/auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) { out.push(el); return; }      // a row that is swiped sideways moves as one, so nothing off its edge waits
     const kids = [...el.children] as HTMLElement[];
-    if (s.display.includes("grid") && kids.length >= 3) { for (const k of kids) if (out.length < MAX_ITEMS && k.offsetHeight) out.push(k); return; }      // a grid of cards: each card on its own
+    if (s.display.includes("grid") && kids.length >= 3) { for (const k of kids) if (out.length < MAX_ITEMS && k.offsetHeight) { markCard(k); out.push(k); } return; }      // a grid of cards: each card on its own
     const card = parseFloat(s.borderTopLeftRadius) > 0 && (!clear(s.backgroundColor) || s.backgroundImage !== "none" || parseFloat(s.borderTopWidth) > 0);
     if (LEAF.has(el.tagName) || !kids.length || depth > 9 || h < 56 || (card && h < vh * 0.9)) { out.push(el); return; }
     for (const k of kids) visit(k, depth + 1);
@@ -63,6 +71,14 @@ function isPage(el: HTMLElement): boolean {
   return !clear(s.backgroundColor) && !/,\s*0?\.\d+\)$|\/\s*0?\.\d+\)$/.test(s.backgroundColor) && s.justifyContent !== "center";
 }
 
+/** Which way a new page comes in: from the right when moving forward through Personal, Business, Corporate; from the left when moving back. */
+let lastSection = -1;
+function direction(): number {
+  const links = [...document.querySelectorAll("[data-persistent-nav] nav a")], now = links.findIndex((a) => a.getAttribute("aria-current") === "page");
+  const way = now < 0 || lastSection < 0 ? 0 : Math.sign(now - lastSection);
+  lastSection = now; return way;
+}
+
 export function startPageMotion(): () => void {
   if (!motionAllowed()) return () => {};
   const watchers = new Map<HTMLElement, IntersectionObserver>();
@@ -88,7 +104,8 @@ export function startPageMotion(): () => void {
   const open = (page: HTMLElement) => {
     if (watchers.has(page) || !isPage(page)) return;
     page.setAttribute("data-m-page", "");
-    page.animate([{ opacity: 0 }, {}], { duration: 380, easing: "ease-out" });
+    const way = direction();
+    page.animate([{ opacity: 0, transform: `translateX(${way * (finePointer() ? 56 : 28)}px)` }, {}], { duration: way ? 620 : 380, easing: way ? EASE_OUT : "ease-out" });
     // The page's red hero gets a slow drifting light (see motion.css). Only where it already clips and positions its content, so nothing can spill or move.
     const hero = [...page.querySelectorAll<HTMLElement>("header, section, div")].slice(0, 60).find((e) => e.offsetHeight > 170 && e.offsetWidth > window.innerWidth * 0.9 && getComputedStyle(e).backgroundColor === "rgb(200, 16, 46)");
     if (hero) { const s = getComputedStyle(hero); if (s.position === "relative" && s.overflowX !== "visible") hero.setAttribute("data-m-hero", ""); }
@@ -117,7 +134,7 @@ export function startPageMotion(): () => void {
   mo.observe(document.body, { childList: true, subtree: true });
   document.addEventListener("focusin", onFocus); window.addEventListener("beforeprint", showAll);
   return () => {
-    mo.disconnect(); watchers.forEach((io) => io.disconnect()); watchers.clear(); showAll();
+    lastSection = -1; mo.disconnect(); watchers.forEach((io) => io.disconnect()); watchers.clear(); showAll();
     document.removeEventListener("focusin", onFocus); window.removeEventListener("beforeprint", showAll);
   };
 }

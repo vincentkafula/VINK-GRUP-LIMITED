@@ -31,7 +31,7 @@
 .vkp-dark.vkp-grain::after { opacity: 0.5; mix-blend-mode: overlay; }
 
 /* a blurred colour glow, placed behind content */
-.vkp-glow { position: absolute; pointer-events: none; border-radius: 9999px; filter: blur(70px); }
+.vkp-glow { position: absolute; pointer-events: none; border-radius: 9999px; scale: 1.35; -webkit-mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.55) 40%, rgba(0, 0, 0, 0.16) 72%, transparent); mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.55) 40%, rgba(0, 0, 0, 0.16) 72%, transparent); }   /* a soft mask, not a live blur: it looks the same and costs far less while scrolling */
 
 /* the dark showcase section */
 .vkp-dark { background: linear-gradient(135deg, #0a1020 0%, #101828 52%, #2a0b15 100%); color: #fff; }
@@ -151,8 +151,8 @@
  */
 .vkp-ivory { background: var(--vk-ivory-2); color: var(--vk-ink); }
 .vkp-ivory-alt { background: var(--vk-ivory); }   /* the neighbouring section's tone, so two light sections in a row stay apart */
-.vkp-ivory .vkp-glass-dark {
-  background: color-mix(in srgb, var(--vk-surface) 80%, transparent); border: 1px solid var(--vk-hair); color: var(--vk-ink);
+.vkp-ivory .vkp-glass-dark {   /* nearly solid instead of a live blur, which was the slowest thing on the page while scrolling */
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--vk-surface) 92%, transparent); border: 1px solid var(--vk-hair); color: var(--vk-ink);
   box-shadow: var(--vk-shadow-card);
 }
 .vkp-ivory .vkp-tile, .vkp-ivory .vkp-tile-glass {

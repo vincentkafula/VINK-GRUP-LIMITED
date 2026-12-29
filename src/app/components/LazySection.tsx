@@ -38,6 +38,15 @@ export function LazySection({ children, rootMargin = "300px", minHeight = 200 }:
     return () => observer.disconnect();
   }, [rootMargin]);
 
+  // Once shown, the section's looping animations rest while it is off screen (motion.css: [data-away]).
+  useEffect(() => {
+    const el = ref.current;
+    if (!visible || !el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([entry]) => el.toggleAttribute("data-away", !entry.isIntersecting), { rootMargin: "15%" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible]);
+
   return (
     <div ref={ref}>
       {visible ? children : <div style={{ minHeight }} aria-hidden="true" />}

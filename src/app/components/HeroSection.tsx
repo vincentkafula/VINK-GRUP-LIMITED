@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import heroCardPhone from "../../imports/HeroCardPhone.webp";
 import heroGlobalSim from "../../imports/HeroGlobalSim.webp";
@@ -76,12 +76,25 @@ export function HeroSection({ onApplyClick, covered = false }: { onApplyClick?: 
   const [paused, setPaused] = useState(false);
   const [hold, setHold] = useState(false);          // hovering or keyboard focus inside the hero: stand still
   const reduced = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const waiting = paused || hold || covered;
+  const [away, setAway] = useState(false);          // scrolled out of view: the slideshow and the background rest
+  const box = useRef<HTMLElement>(null), touch = useRef<{ x: number; y: number } | null>(null);
+  const waiting = paused || hold || covered || away;
+  useEffect(() => {
+    if (!box.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting)); io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
 
+  const step = (by: number) => setSlide((s) => ({ current: (s.current + by + SLIDES.length) % SLIDES.length, last: s.current }));
+  const forward = last === null || current === (last + 1) % SLIDES.length;      // the picture comes in from the side it was called from
   const goTo = (i: number) => setSlide((s) => (i === s.current ? s : { current: i, last: s.current }));
 
   return (
-    <section data-parallax className="vkm-scene vkp-grain text-white overflow-hidden relative -mt-[var(--vk-header-h,65px)] pt-[var(--vk-header-h,65px)]" aria-roledescription="carousel" aria-label="Featured" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}
+    <section ref={box} data-parallax data-away={away ? "" : undefined}
+      onTouchStart={(e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; }}
+      onTouchEnd={(e) => { const a = touch.current, t = e.changedTouches[0]; touch.current = null; if (a && Math.abs(t.clientX - a.x) > 48 && Math.abs(t.clientX - a.x) > 1.6 * Math.abs(t.clientY - a.y)) step(t.clientX < a.x ? 1 : -1); }}
+      onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); }}
+      className="vkm-scene vkp-grain text-white overflow-hidden relative -mt-[var(--vk-header-h,65px)] pt-[var(--vk-header-h,65px)]" aria-roledescription="carousel" aria-label="Featured" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocusCapture={() => setHold(true)} onBlurCapture={() => setHold(false)}
       style={{ background: "linear-gradient(135deg, #C8102E 0%, #A30D25 54%, #7F1D1D 100%)" }}>
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(60% 80% at 12% 0%, rgba(200,16,46,0.16), transparent 62%), radial-gradient(70% 95% at 100% 100%, rgba(200,16,46,0.22), transparent 62%), linear-gradient(120deg, transparent 35%, rgba(255,255,255,0.035) 100%)" }} />
       <div aria-hidden="true" className="vkp-mesh"><i /><i /><i /></div>
@@ -102,7 +115,7 @@ export function HeroSection({ onApplyClick, covered = false }: { onApplyClick?: 
       <div className="vkm-exit max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 md:pt-8 md:pb-12 lg:pt-10 lg:pb-14 relative z-10">
         <div className="vkm-stack pb-10">
           {SLIDES.map((slide, i) => (
-            <HeroSlide key={i} slide={slide} state={i === current ? "is-active" : i === last ? "is-leaving" : ""} first={last === null} onApplyClick={onApplyClick} />
+            <HeroSlide key={i} slide={slide} state={i === current ? "is-active" : i === last ? "is-leaving" : ""} first={last === null} forward={forward} onApplyClick={onApplyClick} />
           ))}
         </div>
 
@@ -118,7 +131,7 @@ export function HeroSection({ onApplyClick, covered = false }: { onApplyClick?: 
               className="flex h-8 items-center justify-center px-1.5"
             >
               <span className="block h-1.5 overflow-hidden rounded-full transition-all duration-500" style={{ width: current === i ? 34 : 8, background: current === i && !reduced ? "rgba(255,255,255,0.35)" : current === i ? "#ffffff" : "rgba(255,255,255,0.5)" }}>
-                {current === i && !reduced && <span className="vkm-timer block h-full rounded-full bg-white" data-hold={waiting ? "" : undefined} onAnimationEnd={() => goTo((i + 1) % SLIDES.length)} />}
+                {current === i && !reduced && <span className="vkm-timer block h-full rounded-full bg-white" data-hold={waiting ? "" : undefined} onAnimationEnd={() => step(1)} />}
               </span>
             </button>
           ))}
@@ -136,12 +149,12 @@ export function HeroSection({ onApplyClick, covered = false }: { onApplyClick?: 
 }
 
 /** One slide. All slides are laid out in the same place (see .vkm-stack), which keeps the hero one height; only the active one can be seen, focused or read. */
-function HeroSlide({ slide, state, first, onApplyClick }: { slide: Slide; state: string; first: boolean; onApplyClick?: () => void }) {
+function HeroSlide({ slide, state, first, forward, onApplyClick }: { slide: Slide; state: string; first: boolean; forward: boolean; onApplyClick?: () => void }) {
   const active = state === "is-active";
   const Heading = active ? "h1" : "p";
   const words = slide.headline[0].split(" ").length;
   return (
-    <div aria-hidden={active ? undefined : true} style={{ ["--in" as string]: first ? "0.15s" : "0.3s" }}
+    <div aria-hidden={active ? undefined : true} style={{ ["--in" as string]: first ? "0.15s" : "0.3s", ["--dir" as string]: forward ? 1 : -1 }}
       className={`vkm-slide ${state} grid grid-cols-1 gap-8 items-center ${slide.wide ? "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "md:grid-cols-2"}`}>
 
       {/* ── Text side ── */}

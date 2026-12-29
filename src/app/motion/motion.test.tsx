@@ -68,3 +68,18 @@ it("motion.css turns every animation off for people who reduce motion", () => {
   const css = readFileSync("src/styles/motion.css", "utf8"); const reduced = css.slice(css.lastIndexOf("@media (prefers-reduced-motion: reduce)"));
   expect(reduced).toContain('[class*="vkm-"]'); expect(reduced).toContain("animation: none !important");
 });
+
+describe("hero gestures and the theme change", () => {
+  const h1 = () => host.querySelector("h1")!.getAttribute("aria-label");
+  const touch = (type: string, x: number, y: number) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { touches: [{ clientX: x, clientY: y }], changedTouches: [{ clientX: x, clientY: y }] }); act(() => { host.querySelector("section")!.dispatchEvent(e); }); };
+  it("a sideways swipe or an arrow key changes the slide; scrolling down with a finger does not", () => {
+    root = createRoot(host); act(() => root.render(<HeroSection />)); const first = h1();
+    touch("touchstart", 200, 300); touch("touchend", 190, 100); expect(h1()).toBe(first);
+    touch("touchstart", 300, 300); touch("touchend", 100, 310); expect(h1()).toBe("All the benefits of Card, on your phone.");
+    act(() => { host.querySelector("section")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })); }); expect(h1()).toBe(first);
+    act(() => root.unmount());
+  });
+  it("the theme still changes where the browser cannot animate it", async () => {
+    const { spreadFrom } = await import("./spread"); const change = vi.fn(); spreadFrom(document.createElement("button"), change); expect(change).toHaveBeenCalledTimes(1);
+  });
+});

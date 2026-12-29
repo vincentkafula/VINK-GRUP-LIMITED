@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Moon, Sun } from "lucide-react";
+import { spreadFrom } from "../../motion/spread";
 
 /**
  * Light or dark, nothing else. A visitor who has not chosen sees the light theme (the brand's soft, light palette), whatever their device is set to; the choice is
@@ -50,7 +51,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const next: ThemeChoice = choice === "light" ? "dark" : "light";
   const Icon = choice === "light" ? Sun : Moon;
   return (
-    <button type="button" onClick={cycle} aria-label={`${LABEL[choice]}. Switch to: ${LABEL[next].toLowerCase()}`} title={LABEL[choice]}
+    <button type="button" onClick={(e) => spreadFrom(e.currentTarget, cycle)} aria-label={`${LABEL[choice]}. Switch to: ${LABEL[next].toLowerCase()}`} title={LABEL[choice]}
       className={`inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg ${className}`}>
       <Icon className="size-[18px]" aria-hidden="true" />
     </button>

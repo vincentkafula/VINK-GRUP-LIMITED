@@ -7,3 +7,8 @@ import { Fragment } from "react";
 export function RevealWords({ text, from = 0 }: { text: string; from?: number }) {
   return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="vkm-word"><span style={{ ["--i" as string]: from + i }}>{w}</span></span></Fragment>)}</>;
 }
+
+/** A sentence whose words light up one by one as it scrolls up the screen. Where scroll-linked motion is not supported, it is simply shown. */
+export function LitWords({ text, from = 0 }: { text: string; from?: number }) {
+  return <>{text.split(" ").map((w, i) => <Fragment key={i}>{i > 0 && " "}<span className="vkm-lit" style={{ ["--i" as string]: from + i }}>{w}</span></Fragment>)}</>;
+}

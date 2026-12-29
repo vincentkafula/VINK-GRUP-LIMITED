@@ -108,6 +108,7 @@ function CardVisual({ card, active }: { card: typeof CARDS[0]; active: boolean }
       </div>
       </>
       )}
+      {active && <span aria-hidden="true" className="vkm-glint" />}
     </div>
   );
 }

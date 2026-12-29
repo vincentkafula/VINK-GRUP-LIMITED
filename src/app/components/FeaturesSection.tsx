@@ -85,14 +85,17 @@ export const FeaturesSection = memo(function FeaturesSection({ onExploreAll }: {
               <div aria-hidden="true" className="absolute inset-0 m-auto aspect-square w-[108%] animate-[spin_70s_linear_infinite] rounded-full border border-dashed border-hair motion-reduce:animate-none" />
               <div aria-hidden="true" className="absolute inset-0 m-auto aspect-square w-[86%] animate-[spin_55s_linear_infinite_reverse] rounded-full border border-hair motion-reduce:animate-none" />
               <div aria-hidden="true" className="absolute -bottom-1 left-10 right-10 h-8 rounded-[50%] bg-[#0b1020]/30 blur-2xl" />
+              <div className="vkm-turn">
               <button type="button" onClick={() => setShowCardViewer(true)} aria-label="View the VINK Visa Signature card in 3D" className="vkp-float relative block w-full rounded-2xl">
                 {/* Rolling the mouse over the card magnifies the part under it; a tap or a click opens it in 3D */}
                 <span className="relative block rounded-[1.2rem] p-[2px]" style={{ background: "linear-gradient(135deg,#ffffff,rgba(200,16,46,0.55) 42%,rgba(255,255,255,0.4))", boxShadow: "0 36px 60px -28px rgba(11,16,32,0.45), 0 0 56px -12px rgba(200,16,46,0.35)" }}>
                   <span className="relative block aspect-[640/404] w-full overflow-hidden rounded-2xl">
                     <ZoomImage src={vinkGoldFeatureCard} alt="VINK Visa Signature card" zoom={2.2} className="h-full w-full object-cover" />
+                    <span aria-hidden="true" className="vkm-light" />
                   </span>
                 </span>
               </button>
+              </div>
 
               <div className="vkp-glass-dark absolute -top-3 right-0 flex items-center gap-2 rounded-xl px-3 py-2 shadow-lg sm:-right-10">
                 <span aria-hidden="true" className="vkp-tile size-7 rounded-lg"><Headphones className="size-3.5" /></span>
