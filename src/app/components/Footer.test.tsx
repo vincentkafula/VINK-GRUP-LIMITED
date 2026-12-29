@@ -26,7 +26,7 @@ describe("Footer", () => {
   it("keeps every link and the legal bar, and no longer lists the lost-card numbers", () => {
     for (const t of ["Latest Offers", "About us", "Personal Banking", "Contact Us", "Legal and Compliance", "Terms of use", "Banking regulations", "Privacy Statement"]) expect(host.textContent).toContain(t);
     expect(host.textContent).not.toContain("Lost or stolen"); expect(host.querySelector('a[href^="tel:"]')).toBeNull();
-    expect(host.textContent).toContain("Security Centre"); expect(host.textContent).toContain("not yet operational");
+    expect(host.textContent).toContain("Security Centre"); expect(host.textContent).toContain("VINK is a trading name of Vink Group (Pty) Ltd Reg. No. 2018/079316/07.");
   });
 
   it("lists Careers but not a separate Job Application link: the form is reached through Apply now on each role", () => {
@@ -53,7 +53,7 @@ describe("Footer legal links", () => {
     const legal = [...host.querySelectorAll("p")].find((p) => p.textContent === "Legal")!.closest("div")!.parentElement!;
     expect(legal.textContent).toContain("Security Centre"); expect(legal.textContent).toContain("Legal and Compliance");
     expect(host.querySelector('nav[aria-label="Legal"]')).toBeNull();
-    expect(host.textContent).toContain("All rights reserved"); expect(host.textContent).toContain("Registration No: 2018/079316/07");
+    expect(host.textContent).toContain("All rights reserved"); expect(host.textContent).toContain("Reg. No. 2018/079316/07");
   });
 });
 
@@ -65,11 +65,10 @@ describe("Footer social links", () => {
 });
 
 describe("Footer business information", () => {
-  it("is centred in the black bar: the copyright, the notice and the registration numbers", () => {
+  it("is centred in the black bar: the copyright and the company line", () => {
     const notice = [...host.querySelectorAll("p")].find((p) => p.textContent!.startsWith("VINK is a trading name"))!;
-    const regs = [...host.querySelectorAll("p")].find((p) => p.textContent!.includes("EIN: 37-2148609"))!;
     const copy = [...host.querySelectorAll("p")].find((p) => p.textContent!.includes("All rights reserved"))!;
-    expect(notice.style.textAlign).toBe("center"); expect(notice.style.margin).toContain("auto"); expect(regs.style.justifyContent).toBe("center"); expect(copy.style.textAlign).toBe("center");
+    expect(notice.style.textAlign).toBe("center"); expect(notice.style.margin).toContain("auto"); expect(copy.style.textAlign).toBe("center");
     expect((notice.parentElement as HTMLElement).style.textAlign).toBe("center");
   });
 });
