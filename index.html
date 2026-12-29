@@ -64,7 +64,19 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown while the app starts, and replaced by it. It waits a moment before it appears, so on a fast connection nobody sees it. -->
+    <style>
+      .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; background: #fbf9f5; opacity: 0; animation: boot-in .5s ease .3s forwards; }
+      .dark .boot { background: #0b1020; }
+      .boot img { width: 72px; height: 72px; animation: boot-breathe 2.4s ease-in-out infinite; }
+      .boot i { display: block; position: relative; width: 132px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(200, 16, 46, .16); }
+      .boot i::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: #c8102e; transform: translateX(-100%); animation: boot-run 1.3s cubic-bezier(.65, 0, .35, 1) infinite; }
+      @keyframes boot-in { to { opacity: 1; } }
+      @keyframes boot-breathe { 50% { transform: scale(1.05); } }
+      @keyframes boot-run { to { transform: translateX(100%); } }
+      @media (prefers-reduced-motion: reduce) { .boot img, .boot i::before { animation: none; } }
+    </style>
+    <div id="root"><div class="boot" role="status" aria-label="VINK is loading"><img src="/icons/icon-192x192.png" alt="" width="72" height="72" /><i></i></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import {
   Check, ChevronLeft, ChevronRight, ArrowRight, Clock, Landmark,
 } from "lucide-react";
 import vinkLogo from "../../imports/LOGO_FINAL.png";
+import { CountUp } from "../motion";
 import { Footer } from "./Footer";
 import { TABS, type Block, type Tab } from "./socialResponsibilityContent";
 import { usePageTitle } from "./ds";
@@ -179,7 +180,7 @@ export function CorporateSocialResponsibilityViewer({ isOpen, onClose, onNavigat
 
       {/* Corporate sub nav */}
       <div className="flex items-center overflow-x-auto px-6" style={{ background: P }}>
-        <div className="flex flex-1">
+        <div className="flex flex-1 shrink-0">
           {CORPORATE_SUB_NAV.map((item) => {
             const on = item === "Social Responsibility";
             return (
@@ -208,7 +209,7 @@ export function CorporateSocialResponsibilityViewer({ isOpen, onClose, onNavigat
           <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
             {STATS.map((s) => (
               <div key={s.l} className="rounded-xl border border-white/15 bg-white/10 px-4 py-3">
-                <dd className="text-lg font-bold leading-tight" style={{ color: "#FFFFFF" }}>{s.v}</dd>
+                <dd className="text-lg font-bold leading-tight" style={{ color: "#FFFFFF" }}><CountUp value={s.v} /></dd>
                 <dt className="text-xs uppercase tracking-wider text-white/75">{s.l}</dt>
               </div>
             ))}

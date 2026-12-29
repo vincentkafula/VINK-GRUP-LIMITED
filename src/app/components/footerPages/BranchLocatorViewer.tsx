@@ -32,9 +32,9 @@ export function BranchLocatorViewer({ isOpen, onClose }: Props) {
         <div className="bg-surface rounded-2xl border border-line p-5">
           <label className="text-xs font-bold uppercase tracking-wider text-fg-muted block mb-2">Find your nearest VINK card agent</label>
           <div className="flex gap-3">
-            <div className="flex-1 flex items-center gap-2 border border-line rounded-xl px-4 py-2.5">
+            <div className="flex-1 min-w-0 flex items-center gap-2 border border-line rounded-xl px-4 py-2.5">
               <MapPin className="w-4 h-4 text-fg-muted flex-shrink-0" />
-              <input className="flex-1 text-sm outline-none text-fg" placeholder="Enter your area or postal code..." />
+              <input className="flex-1 min-w-0 text-sm outline-none text-fg" placeholder="Enter your area or postal code..." />
             </div>
             <button className="px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 flex-shrink-0"
               style={{ background: P }}>Search</button>

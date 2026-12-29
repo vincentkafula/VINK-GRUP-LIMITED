@@ -103,7 +103,8 @@ export function StartMyBusinessViewer({ isOpen, onClose, onNavigate }: Props) {
         .pav-subnav-item:hover{ color:var(--pav-text-on-ink); }
         .pav-subnav-item.active{ color:#FFFFFF; background:var(--pav-ink); font-weight:600; }
 
-        .pav-hero{ text-align:center; padding:44px 24px 40px; background:#C8102E; color:#ffffff; }
+        .pav-hero{ position:relative; overflow:hidden; text-align:center; padding:44px 24px 40px; background:#C8102E; color:#ffffff; }
+        .pav-hero > *{ position:relative; }
         .pav-hero h1{ color:#ffffff; font-family:var(--font-display); font-weight:600; font-size:clamp(26px,4vw,38px); margin:0 0 8px; letter-spacing:-0.01em; }
         .pav-hero p{ color:rgba(255,255,255,0.92); font-size:14px; max-width:600px; margin:0 auto; }
 

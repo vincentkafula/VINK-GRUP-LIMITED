@@ -38,7 +38,7 @@ describe("which pages show the Personal / Business / Corporate header", () => {
   });
 
   it("passes every public page to the header rule, and closes every one of them when the header's Close or a section button is used", () => {
-    const call = /siteChrome\(\{([\s\S]*?)\}\);/.exec(app)![1];
+    const call = /const openPages = \{([\s\S]*?)\};/.exec(app)![1];
     const passed = [...call.matchAll(/\b(show\w+|selectorOpen)\b/g)].map((m) => m[1]);
     expect([...sitePages, ...APP_PAGES].filter((p) => !passed.includes(p)), "pages not passed to siteChrome").toEqual([]);
     const closers = /const sitePageClosers[\s\S]*?=\s*\{([\s\S]*?)\};/.exec(app)![1];

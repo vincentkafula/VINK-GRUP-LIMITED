@@ -4,6 +4,7 @@ import { LoginModal } from "./LoginModal";
 import { NotificationCenter } from "./NotificationCenter";
 import { BrandMark, AppLink, SECTIONS, navItemClass, type Section } from "./SiteChrome";
 import { ThemeToggle, useTheme, Sheet, Button } from "./ds";
+import { NavPill, ScrollProgress } from "../motion";
 import { CommandPalette, useCommandPalette, type PaletteItem } from "./ds/CommandPalette";
 
 interface HeaderProps {
@@ -131,7 +132,7 @@ export function Header({ onHome, onDashboardSelect, onSubNavClick, onOpenProfile
 
       <a href="#main" className="skip-link">Skip to content</a>
 
-      <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-surface">
+      <header ref={headerRef} className="vkm-header sticky top-0 z-40 border-b border-line bg-surface">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between gap-3">
             <div className="flex items-center gap-2 sm:gap-6">
@@ -140,7 +141,8 @@ export function Header({ onHome, onDashboardSelect, onSubNavClick, onOpenProfile
               </a>
               <span className="hidden h-6 w-px shrink-0 bg-fg-subtle/50 sm:block" aria-hidden="true" />
 
-              <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+              <nav aria-label="Primary" className="relative hidden items-center gap-1 md:flex">
+                <NavPill active={activeNav} />
                 {SECTIONS.map(({ label, href }) => (
                   <AppLink key={label} href={href} onNavigate={() => handleNavClick(label)} aria-expanded={activeNav === label} className={navItemClass(activeNav === label)}>{label}</AppLink>
                 ))}
@@ -177,10 +179,10 @@ export function Header({ onHome, onDashboardSelect, onSubNavClick, onOpenProfile
 
         {/* Section sub-navigation: the products inside the chosen section */}
         {activeNav && (
-          <div className="border-t border-line bg-surface-2">
+          <div className="vkm-drop border-t border-line bg-surface-2">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="flex h-12 items-center gap-1 overflow-x-auto scrollbar-none">
-                <nav aria-label={`${activeNav} products`} className="flex items-center gap-1">
+                <nav aria-label={`${activeNav} products`} key={activeNav} className="vkm-list flex items-center gap-1">
                   {SUBS[activeNav].map((item) => (
                     <AppLink key={item} href={subHref(activeNav, item)} onNavigate={() => goSub(activeNav, item)} className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-fg hover:bg-surface">{item}</AppLink>
                   ))}
@@ -190,10 +192,11 @@ export function Header({ onHome, onDashboardSelect, onSubNavClick, onOpenProfile
             </div>
           </div>
         )}
+        <ScrollProgress scope="document" />
       </header>
 
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen} title="Menu" side="left">
-        <nav id="mobile-menu" aria-label="Mobile" className="flex flex-col p-3">
+        <nav id="mobile-menu" aria-label="Mobile" className="vkm-menu flex flex-col p-3">
           {SECTIONS.map(({ label, href }) => (
             <details key={label} className="group rounded-vk-md" open={activeNav === label}>
               <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-vk-md px-3 text-base font-semibold text-fg hover:bg-surface-2 [&::-webkit-details-marker]:hidden">

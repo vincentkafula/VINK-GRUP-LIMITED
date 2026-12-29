@@ -118,11 +118,11 @@ export function CreditCardsSection({ onApply }: { onApply?: () => void }) {
   const [viewerCard, setViewerCard] = useState<typeof CARDS[0] | null>(null);
 
   return (
-    <section className="relative overflow-hidden py-8 sm:py-10" style={{ background: "linear-gradient(180deg,var(--vk-ivory) 0%,var(--vk-ivory-2) 100%)" }}>
+    <section className="vkm-scene relative overflow-hidden py-8 sm:py-10" style={{ background: "linear-gradient(180deg,var(--vk-ivory) 0%,var(--vk-ivory-2) 100%)" }}>
       <div aria-hidden="true" className="vkp-dots" />
       <div aria-hidden="true" className="vkp-glow left-1/2 top-24 h-72 w-[34rem] max-w-full -translate-x-1/2 opacity-[0.14]" style={{ background: "#c8102e" }} />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div ref={rHead.ref} style={rHead.style} className={"text-center mb-12 " + rHead.className}>
+        <div ref={rHead.ref} style={rHead.style} className={"vkm-stagger text-center mb-12 " + rHead.className}>
           <span className="inline-block text-xs font-bold uppercase tracking-[0.14em] px-3.5 py-1.5 rounded-full mb-4 text-white" style={{ background: "linear-gradient(135deg,#e8405b,#c8102e 60%,#a50f27)", boxShadow: "0 10px 20px -10px rgba(200,16,46,0.8)" }}>Compare Cards</span>
           <h2 className="font-display text-3xl sm:text-5xl tracking-[-0.028em] text-ink font-semibold">Choose Your Perfect <span className="vkp-gradient-text">VINK Card</span></h2>
           <p className="vkp-chip mx-auto mt-4 inline-block rounded-full px-3.5 py-1.5 text-xs font-medium text-ink-2">Planned cards and benefits, available at our June 2027 launch.</p>
@@ -132,16 +132,16 @@ export function CreditCardsSection({ onApply }: { onApply?: () => void }) {
         <p className="text-center text-xs font-medium text-ink-2 mb-5 [@media(hover:hover)]:hidden">Tap a card to see it up close</p>
 
         {/* The stage: the cards fan out in perspective around the chosen one */}
-        <div ref={rStage.ref} style={rStage.style} className={"vkp-stage relative mb-10 pt-6 pb-8 " + rStage.className}>
+        <div className="vkp-stage relative mb-10 pt-6 pb-8">
           <div aria-hidden="true" className="absolute inset-x-[8%] bottom-0 h-24 rounded-[50%] opacity-80 blur-2xl" style={{ background: "radial-gradient(ellipse,rgba(16,24,40,0.35),transparent 70%)" }} />
-          <div className="flex flex-wrap justify-center gap-5 sm:gap-8 md:flex-nowrap md:gap-0">
+          <div ref={rStage.ref} className={"vkm-deal flex flex-wrap justify-center gap-5 sm:gap-8 md:flex-nowrap md:gap-0 " + rStage.className}>
             {CARDS.map((c, i) => {
               const off = i - active;
               return (
                 <button type="button" key={i} onClick={() => { setActive(i); setViewerCard(c); }} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}
                   aria-label={`View the ${c.name}`} aria-pressed={active === i}
                   className="group flex flex-col items-center gap-3 rounded-2xl transition-transform duration-500 ease-out md:-mx-1 md:[transform:rotateY(var(--rot))]"
-                  style={{ ["--rot" as string]: `${Math.max(-1, Math.min(1, off)) * -16}deg`, zIndex: active === i ? 10 : 5 - Math.abs(off) } as React.CSSProperties}>
+                  style={{ ["--deal" as string]: `${(1.5 - i) * 90}px`, ["--rot" as string]: `${Math.max(-1, Math.min(1, off)) * -16}deg`, zIndex: active === i ? 10 : 5 - Math.abs(off) } as React.CSSProperties}>
                   <span className="relative block">
                     <CardVisual card={c} active={active === i} />
                     <span aria-hidden="true" className="absolute -bottom-3 left-6 right-6 h-4 rounded-[50%] blur-lg transition-opacity duration-500" style={{ background: "rgba(16,24,40,0.55)", opacity: active === i ? 0.7 : 0.25 }} />

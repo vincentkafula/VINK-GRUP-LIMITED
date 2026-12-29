@@ -1,5 +1,6 @@
 import vinkLogoDark from "../../imports/LOGO_FINAL.png";
 import { PremiumIcon } from "./PremiumIcon";
+import { useReveal } from "./useReveal";
 
 const BG       = "#C8102E";   // brand red: the middle of the footer, with the link columns
 const TOP_BG   = "#FFFFFF";   // the top band (logo and social buttons) is white
@@ -144,6 +145,8 @@ export function Footer({ onLinkClick }: { onLinkClick?: (label: string) => void 
   const handleLinkClick = onLinkClick ?? ((label: string) => {
     window.dispatchEvent(new CustomEvent("vink:footer-link", { detail: { label } }));
   });
+  // On the home page the link columns arrive one after another. On the inner pages (which pass no handler) the page's own scroll reveals do this.
+  const cols = useReveal();
   return (
     <footer style={{ position: "relative" }}>
       {/* ── SECTION 1: White top band: logo and social buttons ─────────────── */}
@@ -190,7 +193,7 @@ export function Footer({ onLinkClick }: { onLinkClick?: (label: string) => void 
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(55% 70% at 10% 0%, rgba(255,255,255,0.14), transparent 62%), radial-gradient(60% 80% at 100% 100%, rgba(90,4,20,0.5), transparent 62%)" }} />
         <div aria-hidden="true" className="vkp-dots-on-red" />
         <div style={{ maxWidth: 1180, margin: "0 auto", padding: "64px 40px", position: "relative", zIndex: 1 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(168px, 1fr))", gap: "44px 36px" }}>
+        <div ref={cols.ref} className={onLinkClick ? "vkm-stagger " + cols.className : undefined} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(168px, 1fr))", gap: "44px 36px" }}>
           {/* Useful Tools (merged with Column 1 label) */}
           <LinkColumn title="Useful Tools" links={COLS[0].links} onLinkClick={handleLinkClick} />
           <LinkColumn title="Who We Are"   links={COLS[1].links} onLinkClick={handleLinkClick} />

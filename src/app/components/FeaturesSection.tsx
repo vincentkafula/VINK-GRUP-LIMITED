@@ -6,6 +6,7 @@ import type { PremiumIcon } from "./PremiumIcon";
 import { ZoomImage } from "./ZoomImage";
 import { spot } from "./premiumFx";
 import { useReveal } from "./useReveal";
+import { CountUp } from "../motion";
 
 interface Benefit { icon: React.ComponentProps<typeof PremiumIcon>["icon"]; title: string; desc: string; featured: boolean }
 
@@ -29,7 +30,7 @@ const STATS = [
 function BenefitCard({ b, index }: { b: Benefit; index: number }) {
   const Icon = b.icon;
   return (
-    <div {...spot} className={`group vkp-spot vkp-rise flex h-full flex-col p-3 ${b.featured ? "vkp-spot-hot" : ""}`} style={{ animationDelay: `${index * 80}ms` }}>
+    <div {...spot} className={`group vkp-spot flex h-full flex-col p-3 ${b.featured ? "vkp-spot-hot" : ""}`}>
       <div className="mb-1.5 flex items-center gap-2.5">
         <span aria-hidden="true" className={`size-8 shrink-0 rounded-lg ${b.featured ? "vkp-tile-glass inline-flex items-center justify-center" : "vkp-tile"}`}>
           <Icon aria-hidden className="size-4 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.6} />
@@ -56,13 +57,13 @@ export const FeaturesSection = memo(function FeaturesSection({ onExploreAll }: {
   const [showCardViewer, setShowCardViewer] = useState(false);
   const rHead = useReveal(), rCard = useReveal(60), rGrid = useReveal(140), rFig = useReveal(100);
   return (
-    <section className="vkp-ivory relative overflow-hidden py-5 sm:py-6 lg:py-6">
+    <section className="vkp-ivory relative vkm-scene overflow-hidden py-5 sm:py-6 lg:py-6">
       <div aria-hidden="true" className="vkp-dots" />
       <div aria-hidden="true" className="vkp-glow left-1/2 top-0 h-[26rem] w-[44rem] max-w-full -translate-x-1/2 opacity-10" style={{ background: "var(--vk-brand)" }} />
-      <div aria-hidden="true" className="vkp-glow -left-32 bottom-0 h-80 w-80" style={{ background: "var(--vk-glow-rose)" }} />
+      <div aria-hidden="true" className="vkp-glow vkm-drift -left-32 bottom-0 h-80 w-80" style={{ background: "var(--vk-glow-rose)" }} />
       <div className="relative z-[1] mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Heading: centred and large */}
-        <div ref={rHead.ref} style={rHead.style} className={"mx-auto max-w-4xl text-center " + rHead.className}>
+        <div ref={rHead.ref} style={rHead.style} className={"vkm-stagger mx-auto max-w-4xl text-center " + rHead.className}>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span className="inline-block rounded-full bg-rose px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[color:var(--vk-crimson-text)]">More Than a Card</span>
             <p className="vkp-glass-dark inline-block rounded-full px-3 py-1 text-xs font-medium text-ink-2">Planned benefits, available at our June 2027 launch.</p>
@@ -79,7 +80,7 @@ export const FeaturesSection = memo(function FeaturesSection({ onExploreAll }: {
         <div className="mt-4 grid items-center gap-4 lg:mt-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6">
           {/* The card, on the left */}
           <div ref={rCard.ref} style={rCard.style} className={"order-1 " + rCard.className}>
-            <div className="relative mx-auto max-w-[21rem] py-3">
+            <div data-tilt="7" className="relative mx-auto max-w-[21rem] py-3">
               <div aria-hidden="true" className="absolute inset-0 m-auto aspect-square w-[120%] rounded-full opacity-70" style={{ background: "radial-gradient(circle,rgba(200,16,46,0.2),transparent 62%)" }} />
               <div aria-hidden="true" className="absolute inset-0 m-auto aspect-square w-[108%] animate-[spin_70s_linear_infinite] rounded-full border border-dashed border-hair motion-reduce:animate-none" />
               <div aria-hidden="true" className="absolute inset-0 m-auto aspect-square w-[86%] animate-[spin_55s_linear_infinite_reverse] rounded-full border border-hair motion-reduce:animate-none" />
@@ -109,7 +110,7 @@ export const FeaturesSection = memo(function FeaturesSection({ onExploreAll }: {
             <p className="mt-4 text-center text-xs font-medium text-ink-2 [@media(hover:hover)]:hidden">Tap the card to see it in 3D</p>
           </div>
 
-          <div ref={rGrid.ref} style={rGrid.style} className={"order-2 grid grid-cols-2 gap-2 md:grid-cols-3 " + rGrid.className}>
+          <div ref={rGrid.ref} className={"vkm-stagger order-2 grid grid-cols-2 gap-2 md:grid-cols-3 " + rGrid.className}>
             {BENEFITS.map((b, i) => <BenefitCard key={b.title} b={b} index={i} />)}
           </div>
         </div>
@@ -122,7 +123,7 @@ export const FeaturesSection = memo(function FeaturesSection({ onExploreAll }: {
               <div key={s.label} className={`group flex flex-col items-center px-3 text-center lg:flex-row lg:justify-center lg:gap-3 lg:text-left ${i > 0 ? "lg:border-l lg:border-hair" : ""}`}>
                 <span aria-hidden="true" className="vkp-tile-glass mb-2 inline-flex size-8 shrink-0 items-center justify-center rounded-xl lg:mb-0"><s.Icon aria-hidden className="size-4 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.6} /></span>
                 <div>
-                  <p className="vkp-figure text-2xl leading-none sm:text-3xl">{s.value}</p>
+                  <p className="vkp-figure text-2xl leading-none sm:text-3xl"><CountUp value={s.value} /></p>
                   <p className="mt-1 max-w-[15rem] text-[13px] leading-snug text-ink-2">{s.label}</p>
                 </div>
               </div>

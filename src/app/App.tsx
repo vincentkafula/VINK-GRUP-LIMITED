@@ -32,7 +32,8 @@ const TokenReader                 = lazy(() => import("./components/TokenReader"
 const ManagementPanelViewer       = lazy(() => import("./components/ManagementPanelViewer").then(m => ({ default: m.ManagementPanelViewer })));
 import { PersistentTopNav } from "./components/PersistentTopNav";
 import { WhatsAppButton } from "./components/WhatsAppChat";
-import { siteChrome } from "./sitePages";
+import { siteChrome, publicPageIsOpen } from "./sitePages";
+import { SiteMotion } from "./motion";
 import { markPageBars } from "./pageBars";
 import { PRODUCTS, type Product } from "./components/manshya/products";
 const PersonalAccountViewer       = lazy(() => import("./components/PersonalAccountViewer").then(m => ({ default: m.PersonalAccountViewer })));
@@ -425,14 +426,17 @@ export default function App() {
   // Shown above every full-screen site page so switching sections never
   // requires backing out to the homepage first.
   // Every public page shows the header: the list of pages and the rule are in sitePages.ts (a test makes sure no page is left out).
-  const { section: activeSiteSection, showNav: siteNav } = siteChrome({
+  const openPages = {
     showPersonalLanding, showPersonalAccount, showPersonalLedger, showCreditCard, showCreditCardApp, showLoan, showInvest, showRewards, showInvestApp, showRewardsApp, showAccountApp, showInsureApp, showPersonalLoanApp,
     showBusinessLanding, showStartBusiness, showBusinessAccountSelector, showBusinessAccounts, showBusinessLedger, showBusinessLoanApp, showManageBusiness,
     showCorporateLedger, showCorporateLoanApp, showCorporateCSR, showInvestorRelations,
     selectorOpen, showContactUs, showAboutVINK, showApplication, showCareers, showSwitchToVINK, showSafetySecurity, showTaxiAssociations, showJobApp,
     showLegal, showBranchLocator, showSponsorship, showSponsorshipApply, showBankingFees, showBankingGuide, showBankingChannels, showExchangeRates, showLatestOffers, showMarketIndices, showVinkBlog,
     showPostLogin, showUserProfile, showOwners, showInvestors, showSuperAdmin, showBanking, showTerminalManagement, showControlCentre, showManagementPanel, showTokenReader, showSIMApp, showAFCApp, showVinkBankingApp, showVinkBusinessBankingApp, showVinkCorporateBankingApp, showVinkMobileApp, showAppLauncher, showRevenueDashboard, showFinancialReports, showAdminDashboard, showAdminApps, showLogin, showManshya, showManshyaAdmin, showManshyaPay,
-  });
+  };
+  const { section: activeSiteSection, showNav: siteNav } = siteChrome(openPages);
+  // A public page (or the sign-in page) covers the home page: page transitions and scroll reveals run for these, never for the dashboards.
+  const publicPageOpen = publicPageIsOpen(openPages);
   // The sign-in pages show the header too: the password-reset and verify-email links, and a role dashboard while nobody is signed in (its "Please sign in" screen).
   const showPersistentNav = siteNav || authLink !== null || (portal !== null && !getSession());
 
@@ -616,7 +620,8 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-transparent${showPersistentNav ? " has-persistent-nav" : ""}`}>
+    <div className={`min-h-screen bg-transparent${showPersistentNav ? " has-persistent-nav vkm-covered" : ""}`}>
+      <SiteMotion pageOpen={publicPageOpen} />
       <Toaster position="top-right" theme={theme.resolved} richColors closeButton duration={4000} />
       <WhatsAppButton hidden={showManagementPanel || portal !== null || showLogin} />
 
@@ -645,7 +650,7 @@ export default function App() {
 
       <main id="main" tabIndex={-1} className="outline-none">
         <ErrorBoundary>
-          <HeroSection onApplyClick={() => openSelector("account")} />
+          <HeroSection onApplyClick={() => openSelector("account")} covered={showPersistentNav} />
         </ErrorBoundary>
 
         <SearchSection onFindCard={() => openSelector("creditCard")} />

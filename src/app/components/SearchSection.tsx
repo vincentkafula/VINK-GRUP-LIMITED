@@ -6,7 +6,7 @@ const BADGES = ["Instant Approval", "Tap & Go Payments", "Earn on Every Ride"];
 export function SearchSection({ onFindCard }: { onFindCard?: () => void }) {
   return (
     <section aria-label="Find a card" className="relative z-20 -mt-9 px-4 pb-2 text-fg sm:px-6 lg:px-8" style={{ background: "linear-gradient(180deg, transparent 2.25rem, var(--vk-ivory-2) 2.25rem)" }}>
-      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 shadow-overlay sm:px-7">
+      <div className="vkm-land relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-line bg-surface px-5 py-4 shadow-overlay sm:px-7">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: "linear-gradient(90deg,#c8102e,#e8405b 50%,#101828)" }} />
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex flex-col items-center gap-4 sm:flex-row">

@@ -129,7 +129,7 @@ export function BusinessLandingViewer({ isOpen, onClose, onNavigate, onApplyClic
         </button>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-10 flex flex-col lg:flex-row items-center gap-12">
-          <div className="flex-1 max-w-lg">
+          <div key={slide} className="vkm-swap flex-1 max-w-lg">
             <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase mb-4" style={{ color: "#FFFFFF" }}>
               <span className="w-5 h-px" style={{ background: "#ffffff" }} /> {s.eyebrow}
             </span>
@@ -144,7 +144,7 @@ export function BusinessLandingViewer({ isOpen, onClose, onNavigate, onApplyClic
             </button>
           </div>
 
-          <div className="flex-1 flex justify-center pb-4">
+          <div data-tilt="8" className="flex-1 flex justify-center pb-4">
             <BusinessGraphic />
           </div>
         </div>

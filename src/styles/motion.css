@@ -1,0 +1,136 @@
+/*
+ * The motion system: one set of curves and speeds for the whole public site. The behaviour is in src/app/motion.
+ * Rules it keeps: only transform, opacity and clip-path move (so nothing shifts the layout and the graphics card does the work), entrances run once,
+ * loops are slow and quiet, and everything is off for visitors who reduce motion (the block at the end).
+ */
+:root {
+  --vkm-out: cubic-bezier(0.16, 1, 0.3, 1);          /* arrivals: fast, then a long soft landing */
+  --vkm-inout: cubic-bezier(0.65, 0, 0.35, 1);       /* travel: the nav pill, wipes */
+  --vkm-fast: 0.25s; --vkm-base: 0.5s; --vkm-slow: 0.95s;
+}
+
+/* ── Page transitions ── */
+.vkm-backdrop { position: fixed; inset: 0; z-index: 49; pointer-events: none; background: var(--vk-bg); opacity: 0; visibility: hidden; transition: opacity 0.42s ease, visibility 0s 0.42s; }
+.vkm-backdrop[data-open] { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+.vkm-backdrop > span { position: absolute; top: 65px; left: 0; right: 0; height: 2px; overflow: hidden; opacity: 0; }
+.vkm-backdrop > span::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--vk-brand), transparent); transform: translateX(-100%); }
+.vkm-backdrop[data-open] > span { animation: vkm-fade 0.3s ease 0.35s forwards; }
+.vkm-backdrop[data-open] > span::before { animation: vkm-load 1.3s var(--vkm-inout) 0.35s infinite; }
+@keyframes vkm-load { to { transform: translateX(100%); } }
+@keyframes vkm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* blocks held back until they are reached (pageMotion.ts sets and removes this) */
+[data-m="wait"] { opacity: 0 !important; }
+@media print { [data-m="wait"] { opacity: 1 !important; } }
+
+/* a page that receives the focus when it opens is not a button: no ring, no rounded corners cut out of the screen */
+.fixed.inset-0[data-vink-overlay]:focus-visible { outline: none; border-radius: 0; }
+
+/* a slow light that drifts across the red hero of an inner page */
+[data-m-hero]::before {
+  content: ""; position: absolute; inset: -40% -20%; pointer-events: none;
+  background: radial-gradient(38% 46% at 72% 40%, rgba(255, 140, 158, 0.3), transparent 70%), radial-gradient(34% 50% at 18% 78%, rgba(92, 10, 26, 0.5), transparent 70%);
+  animation: vkm-hero-light 20s ease-in-out infinite alternate;
+}
+@keyframes vkm-hero-light { from { transform: translate3d(-4%, 3%, 0); } to { transform: translate3d(6%, -4%, 0) scale(1.12); } }
+
+/* small answers to the hand, on every public page */
+[data-m-page] :is(button, a) > .lucide:is(.lucide-arrow-right, .lucide-chevron-right) { transition: transform 0.35s var(--vkm-out); }
+[data-m-page] :is(button, a):hover > .lucide:is(.lucide-arrow-right, .lucide-chevron-right) { transform: translateX(3px); }
+[data-m-page] button:not(:disabled):active { scale: 0.98; }
+
+/* ── Header ── */
+.vkm-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; background: linear-gradient(90deg, #e8405b, var(--vk-brand)); }
+.vkm-header { transition: background-color 0.35s ease, box-shadow 0.35s ease; }
+.vkm-header[data-scrolled] { background: color-mix(in srgb, var(--vk-surface) 84%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); box-shadow: 0 12px 32px -22px rgba(11, 16, 32, 0.45); }
+.vkm-pill { position: absolute; left: 0; top: 50%; height: 44px; margin-top: -22px; border-radius: 9999px; background: var(--vk-brand); opacity: 0; pointer-events: none; }
+.vkm-pill[data-on] { opacity: 1; }
+.vkm-pill[data-glide] { transition: transform 0.55s var(--vkm-out), width 0.55s var(--vkm-out); }
+.vkm-pill ~ a { position: relative; }
+.vkm-pill[data-on] ~ a.bg-brand { background: transparent; }
+/* the row of products that drops out of the header, and the links in the phone menu */
+.vkm-drop { animation: vkm-drop 0.45s var(--vkm-out) backwards; }
+@keyframes vkm-drop { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
+.vkm-list > * { animation: vkm-rise 0.55s var(--vkm-out) backwards; }
+.vkm-menu > * { animation: vkm-from-left 0.55s var(--vkm-out) backwards; }
+.vkm-menu details[open] > ul { animation: vkm-rise 0.4s var(--vkm-out) backwards; }
+@keyframes vkm-from-left { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes vkm-rise { from { opacity: 0; transform: translateY(var(--rise, 22px)); } }
+
+/* delays for anything that arrives in order */
+:is(.vkm-list, .vkm-menu, .vkm-stagger, .vkm-deal) > :nth-child(2) { --n: 1; }
+:is(.vkm-list, .vkm-menu, .vkm-stagger, .vkm-deal) > :nth-child(3) { --n: 2; }
+:is(.vkm-list, .vkm-menu, .vkm-stagger, .vkm-deal) > :nth-child(4) { --n: 3; }
+:is(.vkm-list, .vkm-menu, .vkm-stagger, .vkm-deal) > :nth-child(5) { --n: 4; }
+:is(.vkm-list, .vkm-menu, .vkm-stagger, .vkm-deal) > :nth-child(6) { --n: 5; }
+:is(.vkm-list, .vkm-menu, .vkm-stagger, .vkm-deal) > :nth-child(n + 7) { --n: 6; }
+:is(.vkm-list, .vkm-menu) > * { animation-delay: calc(0.06s + var(--n, 0) * 0.04s); }
+
+/* ── Hero ── */
+.vkm-stack { display: grid; }
+.vkm-slide { grid-area: 1 / 1; visibility: hidden; }           /* the slides share one cell, so the hero is always as tall as its tallest slide and never jumps */
+.vkm-slide.is-active { visibility: visible; }
+.vkm-slide.is-leaving { animation: vkm-leave 0.4s ease-in both; pointer-events: none; }
+@keyframes vkm-leave { from { visibility: visible; opacity: 1; transform: none; } to { visibility: hidden; opacity: 0; transform: translateY(-14px); } }
+.vkm-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.1em 0.04em 0.16em; margin: -0.1em -0.04em -0.16em; }
+.vkm-word > span { display: inline-block; }
+.is-active .vkm-word > span { animation: vkm-word 0.95s var(--vkm-out) calc(var(--in, 0.25s) + var(--i) * 0.06s) backwards; }
+@keyframes vkm-word { from { transform: translateY(112%) rotate(4deg); } }
+.vkm-word > span { transform-origin: 0 100%; }
+.is-active .vkm-mark { transform-origin: 0 50%; animation: vkm-draw 0.8s var(--vkm-inout) calc(var(--in, 0.25s) + 0.55s) backwards; }
+@keyframes vkm-draw { from { transform: scaleX(0); } }
+.is-active .vkm-step { animation: vkm-rise 0.85s var(--vkm-out) calc(var(--in, 0.25s) + 0.3s + var(--n, 0) * 0.1s) backwards; }
+.is-active .vkm-art { animation: vkm-art 1.25s var(--vkm-out) calc(var(--in, 0.25s) - 0.05s) backwards; }
+@keyframes vkm-art { from { opacity: 0; transform: translate3d(56px, 26px, 0) rotate(3deg) scale(0.9); } }
+/* depth: each layer follows the pointer by its own amount (pointerMotion.ts sets --px and --py) */
+.vkm-depth { transform: translate3d(calc(var(--px, 0) * var(--depth, 10px)), calc(var(--py, 0) * var(--depth, 10px) * 0.6), 0); transition: transform 0.9s var(--vkm-out); }
+/* the tap: rings that spread from the reader like a contactless payment */
+.vkm-tap { animation: vkm-tap 6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; opacity: 0; }
+@keyframes vkm-tap { 0% { transform: scale(0.28); opacity: 0; } 18% { opacity: 0.5; } 70%, 100% { transform: scale(1.06); opacity: 0; } }
+/* the slide timer inside the current dot; when it is full the next slide comes, and pausing really pauses it */
+.vkm-timer { transform-origin: 0 50%; animation: vkm-draw 6.5s linear forwards; }
+.vkm-timer[data-hold] { animation-play-state: paused; }
+.vkm-land { animation: vkm-rise 0.95s var(--vkm-out) 0.8s backwards; --rise: 34px; }
+
+/* ── Home sections ── */
+/* .vkm-stagger goes with the useReveal class: the box itself stays put and its children arrive one after another */
+.vkp-reveal:is(.vkm-stagger, .vkm-deal) { opacity: 1; transform: none; transition: none; }
+.vkp-reveal:is(.vkm-stagger, .vkm-deal):not(.is-in) > * { opacity: 0; }
+.vkm-stagger.is-in > * { animation: vkm-rise 0.85s var(--vkm-out) calc(var(--n, 0) * 0.075s) backwards; }
+.vkm-stagger.is-in > h2 { animation-name: vkm-wipe; animation-duration: 1.05s; }
+@keyframes vkm-wipe { from { opacity: 0; transform: translateY(34px); clip-path: inset(0 -4% 100% -4%); } to { opacity: 1; transform: none; clip-path: inset(0 -4% -20% -4%); } }
+/* the four cards are dealt out from the middle of the table */
+.vkm-deal.is-in > * { animation: vkm-deal 1.05s var(--vkm-out) calc(var(--n, 0) * 0.09s) backwards; }
+@keyframes vkm-deal { from { opacity: 0; translate: var(--deal, 0) 60px; rotate: 6deg; scale: 0.88; } }
+/* an object you can turn slightly with the pointer */
+[data-tilt] { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.7s var(--vkm-out); }
+/* buttons that lean toward the pointer */
+:is(.vkp-cta, .vkp-cta-light, [data-magnetic]) { transform: translate3d(var(--mgx, 0), var(--mgy, 0), 0); transition-timing-function: var(--vkm-out); }
+/* a payment travelling along a route on the map */
+.vkm-pay { offset-rotate: 0deg; animation: vkm-pay 4.2s var(--vkm-inout) infinite; }
+@keyframes vkm-pay { 0% { offset-distance: 0%; opacity: 0; } 12%, 82% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+/* the text of a changing slide on the Personal and Business pages */
+.vkm-swap > * { animation: vkm-rise 0.7s var(--vkm-out) backwards; --rise: 16px; }
+.vkm-swap > :nth-child(2) { animation-delay: 0.07s; } .vkm-swap > :nth-child(3) { animation-delay: 0.14s; } .vkm-swap > :nth-child(4) { animation-delay: 0.21s; }
+
+/* While another page covers the home page, its loops rest: no work for something nobody sees. */
+.vkm-covered #main *, .vkm-covered #main *::before, .vkm-covered #main *::after { animation-play-state: paused !important; }
+
+/* Scroll-linked depth, where the browser can run it without JavaScript (elsewhere these simply stand still). Desktop and tablet only. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .vkm-scene { view-timeline: --vkm-scene block; }
+    .vkm-exit { animation: vkm-exit linear both; animation-timeline: --vkm-scene; animation-range: exit 0% exit 100%; }
+    .vkm-drift { animation: vkm-drift linear both; animation-timeline: --vkm-scene; animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes vkm-exit { to { transform: translateY(110px); opacity: 0.15; } }
+@keyframes vkm-drift { from { translate: 0 var(--drift, 40px); } to { translate: 0 calc(var(--drift, 40px) * -1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="vkm-"], .vkm-list > *, .vkm-menu > *, .vkm-stagger > *, .vkm-deal > *, .vkm-swap > *, .vkm-word > span, .vkm-backdrop > span::before, [data-m-hero]::before { animation: none !important; }
+  .vkm-backdrop, .vkm-pill, [data-tilt], .vkm-depth { transition: none !important; }
+  .vkm-backdrop[data-open] > span { opacity: 1; } .vkm-backdrop[data-open] > span::before { transform: none; }
+  .vkp-reveal:is(.vkm-stagger, .vkm-deal) > * { opacity: 1 !important; }
+  .vkm-slide.is-leaving { visibility: hidden; }
+}

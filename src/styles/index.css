@@ -2,4 +2,5 @@
 @import './theme.css';
 @import './tokens.css';
 @import './premium.css';
+@import './motion.css';
 @import './dashboard.css';

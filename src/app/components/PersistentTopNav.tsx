@@ -1,6 +1,7 @@
 import { Search, LogIn, User, ChevronDown } from "lucide-react";
 import { BrandMark, AppLink, SECTIONS, navItemClass, BAR_H } from "./SiteChrome";
 import { ThemeToggle, Button } from "./ds";
+import { NavPill, ScrollProgress } from "../motion";
 
 export type SiteSection = "Personal" | "Business" | "Corporate" | null;
 
@@ -31,12 +32,13 @@ interface Props {
 export function PersistentTopNav({ active, onSelect, onHome, isLoggedIn = false, userName, onLogin, onProfile }: Props) {
   return (
     <div data-persistent-nav className="fixed inset-x-0 top-0 z-[100]" style={{ height: BAR_H }}>
-      <div className="border-b border-line bg-surface" style={{ height: BAR_H }}>
+      <div className="relative border-b border-line bg-surface" style={{ height: BAR_H }}>
         <div className="mx-auto flex h-full max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
           <a href="/" aria-label="VINK home" onClick={(e) => { e.preventDefault(); onHome(); }} className="flex shrink-0 items-center"><BrandMark height={44} /></a>
           <span className="hidden h-6 w-px shrink-0 bg-fg-subtle/50 sm:block" aria-hidden="true" />
 
-          <nav aria-label="Sections" className="flex items-center gap-1 overflow-x-auto scrollbar-none">
+          <nav aria-label="Sections" className="relative flex items-center gap-1 overflow-x-auto scrollbar-none">
+            <NavPill active={active} />
             {SECTIONS.map(({ label, href }) => (
               <AppLink key={label} href={href} current={active === label} onNavigate={() => onSelect(label)} className={navItemClass(active === label)}>{label}</AppLink>
             ))}
@@ -60,6 +62,7 @@ export function PersistentTopNav({ active, onSelect, onHome, isLoggedIn = false,
             <Button onClick={onLogin} size="md" className="shrink-0 px-4"><LogIn aria-hidden="true" />Login</Button>
           )}
         </div>
+        <ScrollProgress scope="page" />
       </div>
     </div>
   );

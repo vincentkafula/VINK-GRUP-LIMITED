@@ -38,3 +38,10 @@ export function siteChrome(open: Readonly<Record<string, boolean>>): SiteChrome 
   const section = (Object.keys(SECTION_PAGES) as SiteSection[]).find((s) => SECTION_PAGES[s].some((k) => open[k])) ?? null;
   return { section, showNav: section !== null || OTHER_SITE_PAGES.some((k) => open[k]) || APP_PAGES.some((k) => open[k]) };
 }
+
+/** Whether a public page or the sign-in page is open, and no signed-in tool is: the pages that get the site's page transitions and scroll reveals. */
+export function publicPageIsOpen(open: Readonly<Record<string, boolean>>): boolean {
+  const { section } = siteChrome(open);
+  if (APP_PAGES.some((k) => k !== "showLogin" && open[k])) return false;
+  return section !== null || open.showLogin || OTHER_SITE_PAGES.some((k) => open[k]);
+}

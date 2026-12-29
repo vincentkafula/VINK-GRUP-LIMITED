@@ -28,6 +28,8 @@ function RouteMap() {
         </defs>
         {Array.from({ length: 12 }).map((_, r) => Array.from({ length: 18 }).map((__, c) => <circle key={r + "-" + c} cx={14 + c * 22} cy={14 + r * 24} r="1.2" fill="currentColor" opacity="0.14" />))}
         {routes.map((d, i) => <path key={i} d={d} fill="none" stroke="url(#vkp-route)" strokeWidth="1.6" className="vkp-dash" style={{ animationDelay: `${i * 0.5}s` }} />)}
+        {/* a payment on its way along each route */}
+        {routes.map((d, i) => <circle key={"pay" + i} r="3.2" fill="#c8102e" stroke="#fff" strokeWidth="1" className="vkm-pay" style={{ offsetPath: `path("${d}")`, animationDelay: `${i * 0.85}s` }} />)}
         {nodes.map((n, i) => (
           <g key={n.id}>
             <circle cx={n.x} cy={n.y} r="26" fill="url(#vkp-node)" className="vkp-blink" style={{ animationDelay: `${i * 0.4}s` }} />
@@ -43,16 +45,16 @@ function RouteMap() {
 export const BusinessPowerSection = memo(function BusinessPowerSection({ onSubNavClick }: { onSubNavClick?: (item: string) => void }) {
   const rText = useReveal(), rSide = useReveal(120);
   return (
-    <section className="vkp-ivory vkp-ivory-alt py-5 sm:py-6 lg:py-6 relative overflow-hidden">
+    <section className="vkp-ivory vkp-ivory-alt py-5 sm:py-6 lg:py-6 relative vkm-scene overflow-hidden">
       {/* a dotted "map" fading in from the right, and two soft glows */}
       <div aria-hidden="true" className="vkp-hairline absolute inset-x-0 top-0" />
       <div aria-hidden="true" className="vkp-dots" style={{ WebkitMaskImage: "radial-gradient(ellipse 60% 80% at 85% 45%, #000 20%, transparent 75%)", maskImage: "radial-gradient(ellipse 60% 80% at 85% 45%, #000 20%, transparent 75%)" }} />
-      <div aria-hidden="true" className="vkp-glow -right-28 top-1/4 h-96 w-96 opacity-10" style={{ background: "#c8102e" }} />
+      <div aria-hidden="true" className="vkp-glow vkm-drift -right-28 top-1/4 h-96 w-96 opacity-10" style={{ background: "#c8102e" }} />
       <div aria-hidden="true" className="vkp-glow -left-24 bottom-10 h-72 w-72" style={{ background: "var(--vk-glow-rose)" }} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 lg:gap-8 xl:gap-10 items-center">
-          <div ref={rText.ref} style={rText.style} className={"text-center lg:text-left " + rText.className}>
+          <div ref={rText.ref} className={"vkm-stagger text-center lg:text-left " + rText.className}>
             <div className="flex items-center justify-center lg:justify-start gap-3 mb-2">
               <span className="text-xs sm:text-[13px] font-bold uppercase tracking-[0.22em]" style={{ color: ACCENT }}>Global Payments</span>
               <span aria-hidden="true" className="h-px w-12 sm:w-16" style={{ background: `linear-gradient(90deg,${ACCENT},transparent)` }} />
@@ -108,7 +110,7 @@ export const BusinessPowerSection = memo(function BusinessPowerSection({ onSubNa
             </div>
           </div>
 
-          <div ref={rSide.ref} style={rSide.style} className={"grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 " + rSide.className}>
+          <div ref={rSide.ref} className={"vkm-stagger grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 " + rSide.className}>
             <RouteMap />
             {STATS.map((s) => (
               <div key={s.label} {...spot} className="group vkp-spot p-2 flex flex-col lg:flex-row items-center text-center lg:text-left gap-2 lg:gap-3.5">
